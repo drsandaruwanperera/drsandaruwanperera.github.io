@@ -3,14 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#060708">
+<meta name="theme-color" content="#0b1020">
 <meta name="robots" content="noindex">
 <title>We'll Be Back Soon | Dr. Sandaruwan Perera</title>
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
   /* =====================================================
-     MAINTENANCE PAGE — LMT STYLE
-     Deep navy / black / glassmorphism / lime #A6FF2E
+     MAINTENANCE PAGE — MAIN-SITE THEME
+     Dark navy #0b1020 (the main site's theme-color) /
+     glassmorphism / lime #A6FF2E — matches the home page.
      Reads the live maintenance state from Firestore
      (popNotices/__maintenance) via the public REST
      endpoint — no SDK, no login.
@@ -18,7 +22,7 @@
      redirect check (that lives only in index.html).
      ===================================================== */
   :root {
-    --navy: #060708;
+    --navy: #0b1020;
     --navy-2: #0d214f;
     --lime: #a6ff2e;
     --ink: #f4f6ff;
@@ -39,7 +43,7 @@
     justify-content: center;
     padding: 28px 18px;
     background-image:
-      radial-gradient(900px 520px at 50% -10%, rgba(13, 33, 79, 0.65), transparent 60%),
+      radial-gradient(900px 520px at 50% -10%, rgba(18, 38, 79, 0.85), transparent 60%),
       radial-gradient(640px 420px at 50% 115%, rgba(166, 255, 46, 0.07), transparent 60%);
   }
   .maint-wrap {
@@ -80,6 +84,8 @@
     padding: 7px 14px;
   }
   h1 {
+    font-family: "Playfair Display", Georgia, serif;
+    font-weight: 600;
     font-size: clamp(30px, 6vw, 46px);
     line-height: 1.15;
     letter-spacing: -0.5px;
