@@ -1,6 +1,27 @@
 <!doctype html>
 <html lang="en">
   <head>
+<script>
+/* Maintenance mode check: if the main website is in maintenance, send visitors to maintenance.html.
+   Reads the live state from Firestore (popNotices/__maintenance) via the public REST endpoint.
+   Fail open: if the document is missing, maintenance is off, the check fails, or it times out
+   (~2s), the normal site is shown. Never blocks rendering. */
+(function () {
+  try {
+    if (window.location.pathname.replace(/\/+$/, "").toLowerCase().indexOf("maintenance.html") !== -1) return;
+    var controller = new AbortController();
+    var timer = setTimeout(function () { controller.abort(); }, 2000);
+    fetch("https://firestore.googleapis.com/v1/projects/answersheet2026/databases/(default)/documents/popNotices/__maintenance", { signal: controller.signal })
+      .then(function (response) { clearTimeout(timer); if (!response.ok) return null; return response.json(); })
+      .then(function (data) {
+        if (!data || !data.fields) return;
+        var enabled = data.fields.enabled;
+        if (enabled && enabled.booleanValue === true) window.location.replace("maintenance.html");
+      })
+      .catch(function () { /* maintenance check failed - show the site normally */ });
+  } catch (error) { /* never block the page */ }
+})();
+</script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
@@ -627,7 +648,7 @@
     <header class="topbar">
       <a class="brand" href="#top" aria-label="Dr. Sandaruwan Perera — home">
         <img class="brand-mark" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KPGRlZnM+CiA8bGluZWFyR3JhZGllbnQgaWQ9ImJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iIzEwMWEzMiIvPjxzdG9wIG9mZnNldD0iLjU4IiBzdG9wLWNvbG9yPSIjMDgwZDFjIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMTcxNTNkIi8+PC9saW5lYXJHcmFkaWVudD4KIDxsaW5lYXJHcmFkaWVudCBpZD0ibGltZSIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNkNGZmNzIiLz48c3RvcCBvZmZzZXQ9Ii41NSIgc3RvcC1jb2xvcj0iI2E2ZmYyZSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzcwZDkwMCIvPjwvbGluZWFyR3JhZGllbnQ+CiA8ZmlsdGVyIGlkPSJnbG93IiB4PSItNDAlIiB5PSItNDAlIiB3aWR0aD0iMTgwJSIgaGVpZ2h0PSIxODAlIj48ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSI4IiByZXN1bHQ9ImIiLz48ZmVNZXJnZT48ZmVNZXJnZU5vZGUgaW49ImIiLz48ZmVNZXJnZU5vZGUgaW49IlNvdXJjZUdyYXBoaWMiLz48L2ZlTWVyZ2U+PC9maWx0ZXI+CjwvZGVmcz4KPHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIHJ4PSIxMTIiIGZpbGw9InVybCgjYmcpIi8+CjxyZWN0IHg9IjgiIHk9IjgiIHdpZHRoPSI0OTYiIGhlaWdodD0iNDk2IiByeD0iMTA0IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjbGltZSkiIHN0cm9rZS13aWR0aD0iNyIvPgo8cGF0aCBkPSJNMzUgNDAwIFExNTAgNDU1IDI2MCA0NDAgVDQ3NyAzOTMgVjQ3NSBRMjU2IDU0MCAzNSA0NzVaIiBmaWxsPSIjYTZmZjJlIiBvcGFjaXR5PSIuMTAiLz4KPGcgZmlsdGVyPSJ1cmwoI2dsb3cpIj4KIDxwYXRoIGQ9Ik0xNDUgMTU1IDI1NyA5NSAzNzAgMTU1IDI1NyAyMTZaIiBmaWxsPSJ1cmwoI2xpbWUpIi8+CiA8cGF0aCBkPSJNMTg0IDE3OXY2NCIgc3Ryb2tlPSIjYTZmZjJlIiBzdHJva2Utd2lkdGg9IjkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogPGNpcmNsZSBjeD0iMTg0IiBjeT0iMjUxIiByPSI5IiBmaWxsPSIjYTZmZjJlIi8+PHBhdGggZD0iTTE3NSAyNjBoMThsOCAyNWgtMzRaIiBmaWxsPSIjYTZmZjJlIi8+CiA8cGF0aCBkPSJNMjE1IDE4M3YzOXE0MiAyNSA4NCAwdi0zOSIgZmlsbD0iI2E2ZmYyZSIvPgo8L2c+CjxwYXRoIGQ9Ik0yMDcgMTg4VjMzM2g0OGM4MiAwIDEyNi0zNCAxMjYtOTkgMC02NS00NC05OS0xMjYtOTloLTQ4djUzaDQ4YzQ3IDAgNjkgMTUgNjkgNDZzLTIyIDQ2LTY5IDQ2aC00OCIgZmlsbD0iI2Y3ZjhmZiIvPgo8cGF0aCBkPSJNMTc4IDM1OWMxMjggMSAyMDktMzEgMjM3LTEwMy03IDgzLTg2IDEzNC0yMzcgMTI0WiIgZmlsbD0idXJsKCNsaW1lKSIvPgo8dGV4dCB4PSIyNTYiIHk9IjQxOSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMzkiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmZmYiPkRyLiBTYW5kYXJ1d2FuPC90ZXh0Pgo8cmVjdCB4PSIxOTEiIHk9IjQzOCIgd2lkdGg9IjEzMCIgaGVpZ2h0PSI0OCIgcng9IjI0IiBmaWxsPSJ1cmwoI2xpbWUpIi8+Cjx0ZXh0IHg9IjI1NiIgeT0iNDcxIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyOSIgZm9udC13ZWlnaHQ9IjkwMCIgbGV0dGVyLXNwYWNpbmc9IjMiIGZpbGw9IiMwOTExMWYiPkxNUzwvdGV4dD4KPC9zdmc+" alt="" width="44" height="44" />
-        <span class="brand-name">Dr. Sandaruwan Perera<small>Accounting | Business Studies | Economics</small></span>
+        <span class="brand-name">Dr. Sandaruwan Perera<small>Accounting</small></span>
       </a>
       <nav class="nav" aria-label="Main">
         <a href="#top" class="active">Home</a>
@@ -646,7 +667,7 @@
       <div class="hero" id="hero">
         <div class="hero-grid">
           <div class="hero-left">
-            <p class="hero-guide">Your guide for Accounting, Business Studies &amp; <span class="u">Economics success<svg viewBox="0 0 120 10" preserveAspectRatio="none" aria-hidden="true"><path d="M2 8 C 34 2, 82 2, 118 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></span></p>
+            <p class="hero-guide">Your guide for Accounting <span class="u">success<svg viewBox="0 0 120 10" preserveAspectRatio="none" aria-hidden="true"><path d="M2 8 C 34 2, 82 2, 118 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></span></p>
             <div class="hero-grades"><span>Grade 10</span><span class="div" aria-hidden="true"></span><span>Grade 11</span><span class="div" aria-hidden="true"></span><span>A/L</span></div>
             <div class="hero-cta">
               <a class="btn btn-lime" href="https://wa.me/94777771498" target="_blank" rel="noopener">Join a Program →</a>
@@ -860,7 +881,7 @@
         <div class="king-band reveal">
           <span class="king-crown" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 8.2 7.6 11 12 4.6 16.4 11 21 8.2 19.7 18H4.3L3 8.2z"/><rect x="4.6" y="19.2" width="14.8" height="1.9" rx="0.95"/></svg></span>
           <p class="king-title">King of <span class="lime">Accounting</span></p>
-          <p class="king-sub">The name Sri Lanka&rsquo;s Commerce students trust — five Island 1st places, 25+ years of teaching, one teacher.</p>
+          <p class="king-sub">The name Sri Lanka&rsquo;s Accounting students trust — five Island 1st places, 25+ years of teaching, one teacher.</p>
         </div>
       </section>
 
@@ -904,7 +925,7 @@
           <div class="district">
             <div class="district-head reveal">
               <h3>2025 A/L Results <span class="lime">— District Ranks</span></h3>
-              <p>Selected district ranks achieved by our students in the 2025 A/L Commerce results.</p>
+              <p>Selected district ranks achieved by our students in the 2025 A/L Accounting results.</p>
             </div>
             <div class="rank-grid" id="rankGrid" aria-label="Selected 2025 A/L district ranks">
               <div class="rank" style="--i:0"><span class="rn" data-count="9">9</span><span class="rl2">District Rank</span></div>
@@ -931,7 +952,7 @@
               <div class="rank" style="--i:21"><span class="rn" data-count="195">195</span><span class="rl2">District Rank</span></div>
               <div class="rank" style="--i:22"><span class="rn" data-count="200">200</span><span class="rl2">District Rank</span></div>
             </div>
-            <p class="district-note reveal">Plus additional district ranks across the 2025 A/L Commerce results.</p>
+            <p class="district-note reveal">Plus additional district ranks across the 2025 A/L Accounting results.</p>
           </div>
         </div>
       </section>
@@ -952,7 +973,7 @@
             </div>
             <div class="who">
               <span class="stars" role="img" aria-label="Rated 5 out of 5 stars"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg></span>
-              <span class="nm">— A/L Commerce student</span>
+              <span class="nm">— A/L Accounting student</span>
             </div>
           </article>
           <article class="rev reveal">
@@ -962,7 +983,7 @@
             </div>
             <div class="who">
               <span class="stars" role="img" aria-label="Rated 5 out of 5 stars"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg></span>
-              <span class="nm">— A/L Commerce student</span>
+              <span class="nm">— A/L Accounting student</span>
             </div>
           </article>
           <article class="rev reveal">
@@ -972,7 +993,7 @@
             </div>
             <div class="who">
               <span class="stars" role="img" aria-label="Rated 5 out of 5 stars"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg></span>
-              <span class="nm">— Commerce student</span>
+              <span class="nm">— Accounting student</span>
             </div>
           </article>
         </div>
@@ -1078,9 +1099,9 @@
         <div class="fbrand">
           <a class="brand" href="#top" aria-label="Dr. Sandaruwan Perera — back to top">
             <img class="brand-mark" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KPGRlZnM+CiA8bGluZWFyR3JhZGllbnQgaWQ9ImJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iIzEwMWEzMiIvPjxzdG9wIG9mZnNldD0iLjU4IiBzdG9wLWNvbG9yPSIjMDgwZDFjIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMTcxNTNkIi8+PC9saW5lYXJHcmFkaWVudD4KIDxsaW5lYXJHcmFkaWVudCBpZD0ibGltZSIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNkNGZmNzIiLz48c3RvcCBvZmZzZXQ9Ii41NSIgc3RvcC1jb2xvcj0iI2E2ZmYyZSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzcwZDkwMCIvPjwvbGluZWFyR3JhZGllbnQ+CiA8ZmlsdGVyIGlkPSJnbG93IiB4PSItNDAlIiB5PSItNDAlIiB3aWR0aD0iMTgwJSIgaGVpZ2h0PSIxODAlIj48ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSI4IiByZXN1bHQ9ImIiLz48ZmVNZXJnZT48ZmVNZXJnZU5vZGUgaW49ImIiLz48ZmVNZXJnZU5vZGUgaW49IlNvdXJjZUdyYXBoaWMiLz48L2ZlTWVyZ2U+PC9maWx0ZXI+CjwvZGVmcz4KPHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIHJ4PSIxMTIiIGZpbGw9InVybCgjYmcpIi8+CjxyZWN0IHg9IjgiIHk9IjgiIHdpZHRoPSI0OTYiIGhlaWdodD0iNDk2IiByeD0iMTA0IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjbGltZSkiIHN0cm9rZS13aWR0aD0iNyIvPgo8cGF0aCBkPSJNMzUgNDAwIFExNTAgNDU1IDI2MCA0NDAgVDQ3NyAzOTMgVjQ3NSBRMjU2IDU0MCAzNSA0NzVaIiBmaWxsPSIjYTZmZjJlIiBvcGFjaXR5PSIuMTAiLz4KPGcgZmlsdGVyPSJ1cmwoI2dsb3cpIj4KIDxwYXRoIGQ9Ik0xNDUgMTU1IDI1NyA5NSAzNzAgMTU1IDI1NyAyMTZaIiBmaWxsPSJ1cmwoI2xpbWUpIi8+CiA8cGF0aCBkPSJNMTg0IDE3OXY2NCIgc3Ryb2tlPSIjYTZmZjJlIiBzdHJva2Utd2lkdGg9IjkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogPGNpcmNsZSBjeD0iMTg0IiBjeT0iMjUxIiByPSI5IiBmaWxsPSIjYTZmZjJlIi8+PHBhdGggZD0iTTE3NSAyNjBoMThsOCAyNWgtMzRaIiBmaWxsPSIjYTZmZjJlIi8+CiA8cGF0aCBkPSJNMjE1IDE4M3YzOXE0MiAyNSA4NCAwdi0zOSIgZmlsbD0iI2E2ZmYyZSIvPgo8L2c+CjxwYXRoIGQ9Ik0yMDcgMTg4VjMzM2g0OGM4MiAwIDEyNi0zNCAxMjYtOTkgMC02NS00NC05OS0xMjYtOTloLTQ4djUzaDQ4YzQ3IDAgNjkgMTUgNjkgNDZzLTIyIDQ2LTY5IDQ2aC00OCIgZmlsbD0iI2Y3ZjhmZiIvPgo8cGF0aCBkPSJNMTc4IDM1OWMxMjggMSAyMDktMzEgMjM3LTEwMy03IDgzLTg2IDEzNC0yMzcgMTI0WiIgZmlsbD0idXJsKCNsaW1lKSIvPgo8dGV4dCB4PSIyNTYiIHk9IjQxOSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMzkiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmZmYiPkRyLiBTYW5kYXJ1d2FuPC90ZXh0Pgo8cmVjdCB4PSIxOTEiIHk9IjQzOCIgd2lkdGg9IjEzMCIgaGVpZ2h0PSI0OCIgcng9IjI0IiBmaWxsPSJ1cmwoI2xpbWUpIi8+Cjx0ZXh0IHg9IjI1NiIgeT0iNDcxIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyOSIgZm9udC13ZWlnaHQ9IjkwMCIgbGV0dGVyLXNwYWNpbmc9IjMiIGZpbGw9IiMwOTExMWYiPkxNUzwvdGV4dD4KPC9zdmc+" alt="" width="44" height="44" />
-            <span class="brand-name">Dr. Sandaruwan Perera<small>Commerce &amp; Accounting Education</small></span>
+            <span class="brand-name">Dr. Sandaruwan Perera<small>Accounting Education</small></span>
           </a>
-          <p>Clear, structured learning for students building confidence in Commerce and Accounting.</p>
+          <p>Clear, structured learning for students building confidence in Accounting.</p>
           <div class="f-socials">
             <a href="https://www.facebook.com/share/1GX47aK3SV/?mibextid=wwXIfr" target="_blank" rel="noopener" aria-label="Dr. Sandaruwan Perera on Facebook"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2.1-.1-2.1 0-3.6 1.3-3.6 3.7V11H8.3v3h2.4v7h2.8z"/></svg></a>
             <a href="https://www.instagram.com/dr.sandaruwan" target="_blank" rel="noopener" aria-label="Dr. Sandaruwan Perera on Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="0.6" fill="currentColor" stroke="none"/></svg></a>
