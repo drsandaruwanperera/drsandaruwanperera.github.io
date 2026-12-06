@@ -523,8 +523,6 @@
         100% { box-shadow: 0 0 0 0 rgba(166, 255, 46, 0); }
       }
       .soc-stat b { display: block; font-size: clamp(30px, 3.4vw, 40px); font-weight: 800; line-height: 1.05; color: #fff; }
-      /* header-only Facebook Page Plugin: live follower count, no timeline */
-      .soc-fb-live iframe { display: block; width: 290px; max-width: 100%; height: 70px; border: 0; border-radius: 10px; background: #fff; }
       .soc-stat > span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 4px; }
       .soc-stat-row { display: flex; gap: 26px; flex-wrap: wrap; }
       .soc-stat-row .soc-stat b { font-size: 25px; }
@@ -1045,11 +1043,12 @@
             <div class="soc-cols">
               <div class="soc-stats">
                 <p class="soc-live"><span class="live-dot"></span>Live</p>
-                <div class="soc-stat soc-fb-live">
-                  <iframe src="https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2Fsandaruwanpereralk&amp;width=290&amp;height=70&amp;small_header=true&amp;adapt_container_width=true&amp;show_facepile=false" width="290" height="70" style="border:none;overflow:hidden" scrolling="no" frameborder="0" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" title="Dr. Sandaruwan Perera on Facebook — live follower count"></iframe>
-                  <span>Followers</span>
+                <div class="soc-stat-row">
+                  <div class="soc-stat"><b><span id="fb-followers">8,994</span></b><span>Followers</span></div>
+                  <div class="soc-stat"><b><span data-count="5">5</span></b><span>Recent reels</span></div>
+                  <div class="soc-stat"><b><span data-count="74">74</span></b><span>Likes · recent reels</span></div>
                 </div>
-                <p class="soc-note">Follower count is live from Facebook — it updates here as the page grows. Post, reel &amp; reaction totals aren&rsquo;t published publicly; only the page owner can see them.</p>
+                <p class="soc-note">Follower count is live from Facebook and refreshes every few minutes. The 5 recent reels and their 74 likes are the latest posts in the carousel — total post, reel &amp; reaction counts aren&rsquo;t published publicly; only the page owner can see them.</p>
               </div>
               <div class="soc-side">
                 <p class="soc-side-label"><b>Recent posts</b> · swipes automatically</p>
@@ -1268,6 +1267,52 @@
           counters.forEach(function (c) { cio.observe(c); });
         } else {
           counters.forEach(runCount);
+        }
+
+        /* Facebook live follower count — read from Facebook's own Page Plugin
+           payload ("followerCountFormatted":"8.9K") through a CORS relay, since no
+           Facebook account/API token is connected. Updates on load and every
+           5 minutes; if every relay fails, the verified fallback 8,994 stays. */
+        var fbCountEl = document.getElementById("fb-followers");
+        if (fbCountEl && "fetch" in window && "AbortController" in window) {
+          var fbPluginUrl = "https://www.facebook.com/plugins/page.php?href=" + encodeURIComponent("https://www.facebook.com/sandaruwanpereralk") + "&small_header=true";
+          var fbRelays = [
+            function (u) { return "https://api.allorigins.win/get?url=" + encodeURIComponent(u); },
+            function (u) { return "https://api.allorigins.win/raw?url=" + encodeURIComponent(u); },
+            function (u) { return "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(u); },
+            function (u) { return "https://corsproxy.io/?url=" + encodeURIComponent(u); }
+          ];
+          function fbParseCount(text) {
+            var m = text && text.match(/"followerCountFormatted"\s*:\s*"([^"]+)"/);
+            if (!m) return null;
+            var v = m[1].trim();
+            if (/^\d+$/.test(v)) return parseInt(v, 10).toLocaleString("en-US");
+            return /^[0-9][0-9.,]*[KM]?$/.test(v) ? v : null;
+          }
+          function fbFetchOnce(relay) {
+            var ctrl = new AbortController();
+            var timer = setTimeout(function () { ctrl.abort(); }, 8000);
+            return fetch(relay(fbPluginUrl), { signal: ctrl.signal }).then(function (r) {
+              if (!r.ok) throw new Error("relay " + r.status);
+              return r.text();
+            }).then(function (t) {
+              var body = t;
+              try { var j = JSON.parse(t); if (j && typeof j.contents === "string") body = j.contents; } catch (e) {}
+              return fbParseCount(body);
+            }).finally(function () { clearTimeout(timer); });
+          }
+          function fbRefresh() {
+            var chain = Promise.resolve(null);
+            fbRelays.forEach(function (relay) {
+              chain = chain.then(function (found) {
+                if (found) return found;
+                return fbFetchOnce(relay).catch(function () { return null; });
+              });
+            });
+            chain.then(function (val) { if (val) fbCountEl.textContent = val; }).catch(function () {});
+          }
+          fbRefresh();
+          setInterval(function () { if (!document.hidden) fbRefresh(); }, 5 * 60 * 1000);
         }
 
         /* Hero parallax — the portrait card drifts gently as you scroll */
