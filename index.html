@@ -523,6 +523,8 @@
         100% { box-shadow: 0 0 0 0 rgba(166, 255, 46, 0); }
       }
       .soc-stat b { display: block; font-size: clamp(30px, 3.4vw, 40px); font-weight: 800; line-height: 1.05; color: #fff; }
+      /* header-only Facebook Page Plugin: live follower count, no timeline */
+      .soc-fb-live iframe { display: block; width: 290px; max-width: 100%; height: 70px; border: 0; border-radius: 10px; background: #fff; }
       .soc-stat > span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 4px; }
       .soc-stat-row { display: flex; gap: 26px; flex-wrap: wrap; }
       .soc-stat-row .soc-stat b { font-size: 25px; }
@@ -1042,8 +1044,12 @@
             </div>
             <div class="soc-cols">
               <div class="soc-stats">
-                <div class="soc-stat"><b><span data-count="8994">8,994</span></b><span>Followers</span></div>
-                <p class="soc-note">Post, reel &amp; reaction totals aren&rsquo;t published publicly; only the page owner can see them.</p>
+                <p class="soc-live"><span class="live-dot"></span>Live</p>
+                <div class="soc-stat soc-fb-live">
+                  <iframe src="https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2Fsandaruwanpereralk&amp;width=290&amp;height=70&amp;small_header=true&amp;adapt_container_width=true&amp;show_facepile=false" width="290" height="70" style="border:none;overflow:hidden" scrolling="no" frameborder="0" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" title="Dr. Sandaruwan Perera on Facebook — live follower count"></iframe>
+                  <span>Followers</span>
+                </div>
+                <p class="soc-note">Follower count is live from Facebook — it updates here as the page grows. Post, reel &amp; reaction totals aren&rsquo;t published publicly; only the page owner can see them.</p>
               </div>
               <div class="soc-side">
                 <p class="soc-side-label"><b>Recent posts</b> · swipes automatically</p>
