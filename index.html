@@ -233,4 +233,5 @@ boards.forEach(b=>rio.observe(b));
 const pio=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const i=boards.indexOf(en.target);counter.textContent=String(i+1).padStart(2,'0')+' / 0'+N;progress.style.transform='scaleY('+(i+1)/N+')'}}),{threshold:.5});
 boards.forEach(b=>pio.observe(b));
 requestAnimationFrame(()=>boards[0].classList.add('in'));
-</script></body></html>
+</script>  <script src="facebook-feed.js?v=1"></script>
+</body></html>
